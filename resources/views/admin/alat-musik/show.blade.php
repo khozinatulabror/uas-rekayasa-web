@@ -55,6 +55,17 @@
             object-fit: cover;
             border-radius: 14px;
             background: #f5f5fa;
+            border: 1px solid #eee;
+            transition: transform 0.2s ease;
+        }
+
+        .foto-alat:hover {
+            transform: scale(1.02);
+        }
+
+        .foto-link {
+            display: inline-block;
+            text-decoration: none;
         }
 
         .detail-label {
@@ -87,6 +98,20 @@
             border-radius: 8px;
             font-weight: 700;
             display: inline-block;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
+
+            .foto-alat {
+                height: 260px;
+            }
         }
     </style>
 </head>
@@ -149,11 +174,32 @@
                 <div class="row g-4 mt-2">
 
                     <div class="col-lg-5 text-center">
-                        <img
-                            src="{{ asset('storage/' . $alatMusik->gambar) }}"
-                            alt="{{ $alatMusik->nama_alat }}"
-                            class="foto-alat"
-                        >
+                        @if($alatMusik->gambar)
+                            <a
+                                href="{{ route('gambar.alat', $alatMusik->id) }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="foto-link"
+                                title="Klik untuk melihat gambar penuh"
+                            >
+                                <img
+                                    src="{{ route('gambar.alat', $alatMusik->id) }}"
+                                    alt="{{ $alatMusik->nama_alat }}"
+                                    class="foto-alat"
+                                >
+                            </a>
+
+                            <p class="text-secondary small mt-2">
+                                Klik gambar untuk melihat ukuran penuh.
+                            </p>
+                        @else
+                            <div class="d-flex align-items-center justify-content-center rounded-3"
+                                 style="height:320px; background:#f5f5fa;">
+                                <span class="text-secondary">
+                                    Belum ada gambar alat musik.
+                                </span>
+                            </div>
+                        @endif
                     </div>
 
                     <div class="col-lg-7">
