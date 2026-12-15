@@ -73,10 +73,21 @@
             border: 1px solid #eee;
             display: block;
             margin-bottom: 12px;
+            background: #f5f5fa;
         }
 
         .required {
             color: #dc3545;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
         }
     </style>
 </head>
@@ -128,6 +139,12 @@
                         Ubah informasi sesuai kondisi terbaru alat musik.
                     </small>
                 </div>
+
+                @if(session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
                 @if($errors->any())
                     <div class="alert alert-danger">
@@ -243,19 +260,34 @@
                                 maxlength="2000"
                                 placeholder="Jelaskan spesifikasi atau keterangan alat musik..."
                                 required>{{ old('deskripsi', $alatMusik->deskripsi) }}</textarea>
+
                             <small class="text-secondary">
-                                Maksimal 2.000 karakter. Deskripsi lama akan ditampilkan otomatis.
+                                Maksimal 2.000 karakter. Deskripsi lama ditampilkan otomatis.
                             </small>
                         </div>
 
                         <div class="col-12">
                             <label class="form-label">Gambar Saat Ini</label>
 
-                            <img
-                                src="{{ asset('storage/' . $alatMusik->gambar) }}"
-                                alt="{{ $alatMusik->nama_alat }}"
-                                class="foto-preview"
-                            >
+                            @if($alatMusik->gambar)
+                                <a
+                                    href="{{ route('gambar.alat', $alatMusik->id) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Klik untuk melihat gambar penuh"
+                                >
+                                    <img
+                                        src="{{ route('gambar.alat', $alatMusik->id) }}"
+                                        alt="{{ $alatMusik->nama_alat }}"
+                                        class="foto-preview"
+                                        id="gambarSaatIni"
+                                    >
+                                </a>
+                            @else
+                                <p class="text-secondary">
+                                    Belum ada gambar untuk alat musik ini.
+                                </p>
+                            @endif
 
                             <label class="form-label mt-2">
                                 Ganti Gambar (Opsional)
@@ -264,6 +296,7 @@
                             <input
                                 type="file"
                                 name="gambar"
+                                id="inputGambar"
                                 class="form-control"
                                 accept=".jpg,.jpeg,.png,.webp"
                             >
@@ -272,6 +305,16 @@
                                 Kosongkan jika tidak ingin mengganti gambar.
                                 Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
                             </small>
+
+                            <div class="mt-3" id="previewBaruContainer" style="display:none;">
+                                <label class="form-label">Preview Gambar Baru</label>
+                                <img
+                                    src=""
+                                    alt="Preview gambar baru"
+                                    class="foto-preview"
+                                    id="previewGambarBaru"
+                                >
+                            </div>
                         </div>
 
                     </div>
@@ -295,5 +338,55 @@
         </main>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const inputGambar = document.getElementById('inputGambar');
+    const previewBaru = document.getElementById('previewGambarBaru');
+    const previewContainer = document.getElementById('previewBaruContainer');
+
+    if (inputGambar) {
+        inputGambar.addEventListener('change', function () {
+            const file = this.files[0];
+
+            if (!file) {
+                previewContainer.style.display = 'none';
+                previewBaru.removeAttribute('src');
+                return;
+            }
+
+            const formatDiizinkan = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!formatDiizinkan.includes(file.type)) {
+                alert('Format gambar harus JPG, JPEG, PNG, atau WEBP.');
+                this.value = '';
+                previewContainer.style.display = 'none';
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Ukuran gambar maksimal 5 MB.');
+                this.value = '';
+                previewContainer.style.display = 'none';
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                previewBaru.src = event.target.result;
+                previewContainer.style.display = 'block';
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+});
+</script>
+
 </body>
 </html>
