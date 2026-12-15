@@ -64,6 +64,17 @@
             height: 48px;
             object-fit: cover;
             border-radius: 8px;
+            border: 1px solid #eee;
+            transition: transform 0.2s ease;
+        }
+
+        .foto-alat:hover {
+            transform: scale(1.08);
+        }
+
+        .foto-link {
+            display: inline-block;
+            text-decoration: none;
         }
 
         @media (max-width: 767px) {
@@ -180,11 +191,26 @@
                                     </td>
 
                                     <td>
-                                        <img
-                                            src="{{ asset('storage/' . $alat->gambar) }}"
-                                            alt="{{ $alat->nama_alat }}"
-                                            class="foto-alat"
-                                        >
+                                        @if($alat->gambar)
+                                            <a
+                                                href="{{ route('gambar.alat', $alat->id) }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="foto-link"
+                                                title="Klik untuk melihat gambar penuh"
+                                            >
+                                                <img
+                                                    src="{{ route('gambar.alat', $alat->id) }}"
+                                                    alt="{{ $alat->nama_alat }}"
+                                                    class="foto-alat"
+                                                    loading="lazy"
+                                                >
+                                            </a>
+                                        @else
+                                            <span class="text-secondary small">
+                                                Tidak ada gambar
+                                            </span>
+                                        @endif
                                     </td>
 
                                     <td class="fw-semibold">
