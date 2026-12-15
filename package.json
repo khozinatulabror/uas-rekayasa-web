@@ -15,5 +15,12 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "^5.3.9",
+        "datatables.net-bs5": "^3.1.8",
+        "datatables.net-responsive-bs5": "^4.1.1",
+        "jquery": "^4.1.0"
     }
 }
