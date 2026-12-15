@@ -279,6 +279,11 @@
             background: #EEEAF5;
         }
 
+        .inventory-photo-wrap a {
+            display: block;
+            cursor: zoom-in;
+        }
+
         .inventory-image {
             display: block;
             width: 100%;
@@ -682,11 +687,17 @@
                         <div class="inventory-card">
 
                             <div class="inventory-photo-wrap">
-                                <img
-                                    src="{{ asset('storage/' . $alat->gambar) }}"
-                                    alt="{{ $alat->nama_alat }}"
-                                    class="inventory-image"
-                                    loading="lazy">
+                                <a
+                                    href="{{ route('gambar.alat', $alat->id) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Buka gambar {{ $alat->nama_alat }}">
+                                    <img
+                                        src="{{ route('gambar.alat', $alat->id) }}"
+                                        alt="{{ $alat->nama_alat }}"
+                                        class="inventory-image"
+                                        loading="lazy">
+                                </a>
 
                                 <span class="inventory-code">
                                     {{ $alat->kode_alat }}

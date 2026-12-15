@@ -1,9 +1,36 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AlatMusikController;
 use App\Models\AlatMusik;
+
+/*
+|--------------------------------------------------------------------------
+| ROUTE GAMBAR INVENTARIS
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/gambar-alat/{alatMusik}', function (AlatMusik $alatMusik) {
+
+    abort_if(empty($alatMusik->gambar), 404);
+
+    $disk = Storage::disk('public');
+
+    abort_unless($disk->exists($alatMusik->gambar), 404);
+
+    $path = $disk->path($alatMusik->gambar);
+
+    abort_unless(is_file($path) && is_readable($path), 404);
+
+    return response()->file($path, [
+        'Content-Type' => $disk->mimeType($alatMusik->gambar),
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+
+})->name('gambar.alat');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -17,16 +44,14 @@ Route::get('/', function () {
 
     $totalAlat = AlatMusik::count();
 
-    $kondisiBaik = AlatMusik::where('kondisi', 'Baik')
-        ->count();
+    $kondisiBaik = AlatMusik::where('kondisi', 'Baik')->count();
 
     $kondisiRusak = AlatMusik::whereIn('kondisi', [
         'Rusak Ringan',
         'Rusak Berat'
     ])->count();
 
-    $totalTersedia = AlatMusik::where('status', 'Tersedia')
-        ->count();
+    $totalTersedia = AlatMusik::where('status', 'Tersedia')->count();
 
     $kategoriAlat = AlatMusik::select('jenis')
         ->selectRaw('COUNT(*) as jumlah')
@@ -85,26 +110,18 @@ Route::middleware('auth')
     ->name('admin.')
     ->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | DASHBOARD ADMIN
-        |--------------------------------------------------------------------------
-        */
-
         Route::get('/dashboard', function () {
 
             $totalAlat = AlatMusik::count();
 
-            $kondisiBaik = AlatMusik::where('kondisi', 'Baik')
-                ->count();
+            $kondisiBaik = AlatMusik::where('kondisi', 'Baik')->count();
 
             $kondisiRusak = AlatMusik::whereIn('kondisi', [
                 'Rusak Ringan',
                 'Rusak Berat'
             ])->count();
 
-            $totalTersedia = AlatMusik::where('status', 'Tersedia')
-                ->count();
+            $totalTersedia = AlatMusik::where('status', 'Tersedia')->count();
 
             return view('admin.dashboard', compact(
                 'totalAlat',
@@ -116,23 +133,11 @@ Route::middleware('auth')
         })->name('dashboard');
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | EXPORT LAPORAN INVENTARIS PDF
-        |--------------------------------------------------------------------------
-        */
-
         Route::get('/alat-musik/export-pdf', [
             AlatMusikController::class,
             'exportPdf'
         ])->name('alat-musik.export-pdf');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | MANAJEMEN DATA ALAT MUSIK (CRUD)
-        |--------------------------------------------------------------------------
-        */
 
         Route::resource('alat-musik', AlatMusikController::class);
 
